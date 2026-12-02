@@ -26,10 +26,7 @@ fn get_sorted(contents: &Vec<String>) -> Vec<(i32, i32)> {
             .or_insert(1i32);
     }
 
-    let mut sorted: Vec<(i32, i32)> = count_map
-        .iter()
-        .map(|(k, v)| return (k.clone(), v.clone()))
-        .collect();
+    let mut sorted: Vec<(i32, i32)> = count_map.into_iter().collect();
     sorted.sort_by(|a, b| a.1.cmp(&b.1));
     sorted
 }
