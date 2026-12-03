@@ -1,3 +1,3 @@
 [workspace]
 resolver = "3"
-members = ["aoc_util","day_01", "day_02"]
+members = ["aoc_util","day_01", "day_02", "day_03"]
