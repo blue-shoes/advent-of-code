@@ -53,13 +53,6 @@ mod tests {
 
     #[test]
     fn part_1_test() {
-        let path = env::current_dir().unwrap();
-
-        match env::set_current_dir(path.parent().unwrap()) {
-            Ok(_) => (),
-            Err(_) => panic!("Error setting current dir"),
-        };
-
         let contents = aoc_util::get_text_rows(false);
         let v = part_1(&contents);
 

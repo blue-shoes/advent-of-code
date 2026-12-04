@@ -9,10 +9,11 @@ pub struct Cli {
 
 pub fn get_text_rows(full_input: bool) -> Vec<String> {
     let file = if full_input { "input.txt" } else { "test.txt" };
+    let prefix = if full_input { "" } else { "../" };
 
     let day_id = &get_exe_name()[..6];
 
-    let filepath = format!("inputs/{}/{}", day_id, file);
+    let filepath = format!("{}inputs/{}/{}", prefix, day_id, file);
     //println!("PWD is {:?}", env::current_dir().ok());
     //println!("File path is {}", filepath);
     let seq = fs::read_to_string(filepath).expect("Should have read file");
