@@ -1,61 +1,65 @@
+use std::{
+    collections::{HashMap, HashSet},
+    time::Instant,
+};
+
 use aoc_util::get_text_rows;
-use regex::Regex;
 
 fn main() {
     let contents = get_text_rows(true);
-    let v = part_1(&contents);
 
+    let before = Instant::now();
+    let v = part_1(&contents);
     println!("Part 1 total instrutions: {v}");
+    println!("Part 1 total time: {:?}", before.elapsed());
+
+    let before = Instant::now();
+    let one_line = contents.join("");
+    let v = part_2(&one_line);
+    println!("Part 2 total instructions: {v}");
+    println!("Part 2 total time: {:?}", before.elapsed());
 }
 
 fn part_1(contents: &Vec<String>) -> usize {
     let mut count = 0;
     for ser in contents {
-        for i in 1..ser.len() {
-            let mut ser_test = ser.clone();
-            let modulo = ser.len() % i;
-            if modulo != 0 {
-                ser_test.push_str(&String::from("?".repeat(i - modulo)))
-            };
-            let test_str = convert_to_regex(&ser_test, i);
-            if test_str.is_match(ser_test.as_str()) {
-                count += i;
-                break;
-            } else if i == ser.len() - 1 {
-                count += ser.len();
-                break;
-            }
-        }
+        count += part_2(ser);
     }
     count
 }
 
-fn convert_to_regex(serid: &str, idx: usize) -> Regex {
-    let mut v = String::from("^(");
-    for (i, c) in serid[..idx].chars().enumerate() {
-        if c == '?' {
-            let mut n = 1;
-            loop {
-                if i + idx * n >= serid.len() {
-                    v.push_str("\\?");
-                    break;
-                } else {
-                    let c2 = serid.chars().nth(i + idx * n).unwrap();
-                    if c2 != '?' {
-                        let s = format!("[{}|\\?]", c2);
-                        v.push_str(s.as_str());
-                        break;
-                    }
-                }
-                n += 1;
-            }
-        } else {
-            let s = format!("[{}|\\?]", c);
-            v.push_str(s.as_str());
-        }
+fn part_2(line: &String) -> usize {
+    let mut c_map = HashMap::new();
+    for c in "roygbv".chars() {
+        let idxs = line
+            .chars()
+            .enumerate()
+            .filter(|(_, f)| *f == c)
+            .map(|(idx, _)| idx)
+            .collect::<Vec<_>>();
+        c_map.insert(c, idxs);
     }
-    v.push_str(")+$");
-    Regex::new(v.as_str()).unwrap()
+
+    'outer: for i in 1..line.len() {
+        let mut mods = HashMap::new();
+        for c in "roygbv".chars() {
+            mods.insert(
+                c,
+                c_map[&c].iter().map(|v| v % i).collect::<HashSet<usize>>(),
+            );
+        }
+        for (idx, c) in "roygb".chars().enumerate() {
+            for c2 in "oygbv"[idx..].chars() {
+                let intersection = mods.get(&c).unwrap().intersection(&mods.get(&c2).unwrap());
+                if intersection.count() > 0 {
+                    continue 'outer;
+                }
+            }
+        }
+        return i;
+    }
+
+    line.len()
 }
 
 #[cfg(test)]
@@ -75,5 +79,13 @@ mod test {
         let contents = get_test_number_text_rows(2);
         let v = part_1(&contents);
         assert_eq!(v, 62);
+    }
+
+    #[test]
+    fn part_2_test() {
+        let contents = get_test_number_text_rows(3);
+        let one_line = contents.join("");
+        let v = part_2(&one_line);
+        assert_eq!(v, 16);
     }
 }
